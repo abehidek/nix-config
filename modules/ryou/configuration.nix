@@ -1,23 +1,19 @@
 { inputs, self, ... }:
 
 {
-  flake.darwinConfigurations."kal'tsit" = inputs.nix-darwin.lib.darwinSystem {
-    modules = [ self.darwinModules."hostKaltsit" ];
-  };
-
-  flake.homeConfigurations."abe@kal'tsit" = inputs.home-manager-24-11.lib.homeManagerConfiguration {
-    modules = [ self.homeManagerModules."homeKaltsit" ];
+  flake.homeConfigurations."hidek@ryou" = inputs.home-manager-26-05.lib.homeManagerConfiguration {
+    modules = [ self.homeManagerModules."homeRyou" ];
     pkgs = import inputs.nixpkgs-24-11 {
-      system = "x86_64-linux";
+      system = "aarch64-darwin";
       config.allowUnfree = true;
     };
   };
 
-  flake.homeManagerModules."homeKaltsit" =
+  flake.homeManagerModules."homeRyou" =
     { pkgs, ... }:
     let
-      user = "gabe";
-      hostName = "kal'tsit";
+      user = "hidek";
+      hostName = "ryou";
       importRepoAllowUnfree =
         input:
         import input {
@@ -25,7 +21,7 @@
           config.allowUnfree = true;
         };
       pkgs-master = importRepoAllowUnfree inputs.nixpkgs-master;
-      pkgs-25-11 = importRepoAllowUnfree inputs.nixpkgs;
+      pkgs-26-05 = importRepoAllowUnfree inputs.nixpkgs-26-05;
       pkgs-24-11 = importRepoAllowUnfree inputs.nixpkgs-24-11;
     in
     {
@@ -35,20 +31,20 @@
 
       sops = {
         age.keyFile = "/Users/${user}/.config/sops/age/keys.txt";
-        defaultSopsFile = "${toString inputs.nix-secrets}/secrets.yaml";
+        defaultSopsFile = "${inputs.nix-secrets}/secrets.yaml";
         secrets = {
-          "keys/ssh-gabe@kaltsit" = {
-            path = "/Users/${user}/.ssh/id_ed25519";
-          };
+          "keys/ssh-hidek@ryou".path = "/Users/${user}/.ssh/id_ed25519";
         };
       };
 
       home = {
         username = user;
-        stateVersion = "25.05";
+        stateVersion = "26.05";
         homeDirectory = "/Users/${user}";
 
         file = {
+          ".ssh/id_ed25519.pub".source = "${self}/keys/hidek@ryou.pub";
+
           ".config/zellij/config.kdl".source = "${self}/dots/zellij/config.kdl";
 
           ".config/ghostty/config".source = pkgs.replaceVars "${self}/dots/ghostty/config" {
@@ -56,21 +52,17 @@
           };
         };
 
-        packages = with pkgs-25-11; [
+        packages = with pkgs-26-05; [
           pkgs.home-manager
-          pkgs-master.raycast
           pkgs-24-11.vesktop
-          pkgs.vscode
           pkgs.bruno
 
           cbonsai
 
-          pkgs.obsidian
           pkgs.telegram-desktop
           github-cli
           keka
           iina
-          anki-bin
           audacity
           pkgs.claude-code
         ];
@@ -152,13 +144,12 @@
 
       programs.nushell = {
         enable = true;
+        loadSessionVariables = true;
         configFile.text = (builtins.readFile "${self}/dots/nushell/config.nu") + ''
           alias nu-open = open
           alias open = ^open
           $env.PATH = ([
-            $"($env.HOME)/.fury/fury_venv/bin",
             "/opt/homebrew/bin",
-
             $"($env.HOME)/.nix-profile/bin",
             "/etc/profiles/per-user/${user}/bin",
             "/run/current-system/sw/bin",
@@ -215,8 +206,6 @@
         enableZshIntegration = false; # not necessarily I want to open zellij when opening zsh
       };
 
-      programs.vscode.enable = true;
-
       programs.starship = {
         enable = true;
         enableZshIntegration = true;
@@ -248,7 +237,7 @@
       };
     };
 
-  flake.darwinModules."hostKaltsit" =
+  flake.darwinModules."hostRyou" =
     { pkgs, ... }:
     {
       imports = [
@@ -258,25 +247,21 @@
       ];
 
       # home-manager
-      users.users."gabe".home = "/Users/gabe";
+      users.users."hidek".home = "/Users/hidek";
       home-manager = {
         useGlobalPkgs = true;
         useUserPackages = true;
-        users."gabe" = self.homeManagerModules."homeKaltsit";
+        users."hidek" = self.homeManagerModules."homeRyou";
       };
 
-      nix.optimise.automatic = true;
+      #nix.optimise.automatic = true;
 
       nix.nixPath = [ "nixpkgs=${pkgs.path}" ];
 
       sops = {
-        defaultSopsFile = "${toString inputs.nix-secrets}/secrets.yaml";
+        defaultSopsFile = "${inputs.nix-secrets}/secrets.yaml";
         validateSopsFiles = false;
-        age = {
-          sshKeyPaths = [ "/etc/ssh/ssh_host_ed25519_key" ];
-          generateKey = true;
-          keyFile = "/var/lib/sops-nix/key.txt";
-        };
+        age.sshKeyPaths = [ "/etc/ssh/ssh_host_ed25519_key" ];
 
         secrets = {
           "files/cred-hidek@hako" = { };
@@ -285,7 +270,7 @@
 
       # nix opts
 
-      nix.enable = true; # auto upgrade nix pkg and daemon
+      nix.enable = false; # auto upgrade nix pkg and daemon
       nix.settings.experimental-features = [
         "nix-command"
         "flakes"
@@ -312,7 +297,7 @@
       # defaults read > after
       # diff before after
       system = {
-        primaryUser = "gabe";
+        primaryUser = "hidek";
 
         activationScripts."AssignFontToAppleTerminal".text = ''
           plutil -insert 'Window Settings' -json '{}' ~/Library/Preferences/com.apple.Terminal.plist > /dev/null 2>&1 || true
@@ -334,17 +319,15 @@
             magnification = false;
             show-recents = false;
             mru-spaces = false;
+            orientation = "left";
             persistent-apps = [
               "/Applications/Legcord.app"
-              "/Applications/Slack.app"
               "/Applications/Spotify.app"
               { spacer.small = true; }
               "/Applications/Ghostty.app"
-              "${pkgs.vscode}/Applications/Visual Studio Code.app"
-              "${pkgs.obsidian}/Applications/Obsidian.app"
-              "${pkgs.anki-bin}/Applications/Anki.app"
-              "/System/Applications/Calendar.app"
-              "/System/Applications/Reminders.app"
+              "/Applications/Visual Studio Code.app"
+              "/Applications/Anki.app"
+              "/Applications/Obsidian.app"
               "/Applications/Zen.app"
             ];
           };
@@ -366,7 +349,7 @@
             LoginwindowText = "hidekxyz";
           };
 
-          screencapture.location = "~/Pictures/screenshots";
+          screencapture.location = "~/Pictures";
 
           NSGlobalDomain = {
             AppleICUForce24HourTime = true;
@@ -397,7 +380,7 @@
 
       nix-homebrew = {
         enable = true;
-        user = "gabe"; # User owning the Homebrew prefix
+        user = "hidek"; # User owning the Homebrew prefix
         enableRosetta = true; # Apple Silicon Only
         autoMigrate = true;
         mutableTaps = false; # With mutableTaps disabled, taps can no longer be added imperatively with `brew tap`.
@@ -410,27 +393,37 @@
 
       homebrew = {
         enable = true;
-        onActivation.cleanup = "zap";
+        onActivation = {
+          cleanup = "none";
+          autoUpdate = true;
+          upgrade = true;
+        };
         brews = [
-          # "mas"
-          "colima"
+          "mas"
+          "firefoxpwa"
+          # "colima"
         ];
         casks = [
           "sanesidebuttons"
           "betterdisplay"
-          "meetingbar"
-          "linearmouse"
+          "raycast"
           "legcord"
           "spotify"
           "ghostty"
-          "keyboardcleantool"
           "mullvad-vpn"
           "thaw"
+          "bruno"
+          "obsidian"
+          "anki"
+          "vorssaint"
+          "visual-studio-code"
+          "openlogi"
           # "PlayCover/playcover/playcover-community"
         ];
         masApps = {
           # "Yoink" = 457622435;
           # "Balance Lock" = 1019371109;
+          "Kofe Flow" = 6762003285;
         };
       };
 
@@ -455,6 +448,7 @@
       environment.systemPackages = with pkgs; [
         nixd
         nixfmt
+        devenv
 
         pre-commit
 

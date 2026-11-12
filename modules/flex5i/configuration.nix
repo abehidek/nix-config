@@ -128,8 +128,7 @@
 
       users.users."abe".openssh.authorizedKeys.keys = [
         (builtins.readFile "${self}/keys/abe@flex5i.pub")
-        (builtins.readFile "${self}/keys/abe@wsl.pub")
-        (builtins.readFile "${self}/keys/abe@kal'tsit.pub")
+        (builtins.readFile "${self}/keys/hidek@ryou.pub")
       ];
 
       nix.settings.auto-optimise-store = true;

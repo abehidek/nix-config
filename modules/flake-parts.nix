@@ -1,4 +1,4 @@
-{ inputs, ... }:
+{ inputs, self, ... }:
 {
   imports = [
     # currently unused
@@ -20,5 +20,14 @@
       "x86_64-darwin"
       "x86_64-linux"
     ];
+
+    flake = {
+      # Define your nix-darwin system configurations here
+      darwinConfigurations."ryou" = inputs.nix-darwin.lib.darwinSystem {
+        system = "aarch64-darwin"; # Use "x86_64-darwin" for Intel Macs
+        modules = [ self.darwinModules."hostRyou" ];
+      };
+    };
+
   };
 }
