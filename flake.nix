@@ -48,6 +48,11 @@
       flake = false;
     };
 
+    homebrew-sill = {
+      url = "github:Saffsanity/homebrew-sill";
+      flake = false;
+    };
+
     # Secrets
 
     sops-nix = {

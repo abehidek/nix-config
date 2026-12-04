@@ -208,6 +208,22 @@
         "type": "github"
       }
     },
+    "homebrew-sill": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1794817163,
+        "narHash": "sha256-RHHBDNQk05tyUyvwcHneIvLvVIsgIoHZY2Au19Wn2m4=",
+        "owner": "Saffsanity",
+        "repo": "homebrew-sill",
+        "rev": "722f772ff9f36134702d46fa35b06d2b485ddc8b",
+        "type": "github"
+      },
+      "original": {
+        "owner": "Saffsanity",
+        "repo": "homebrew-sill",
+        "type": "github"
+      }
+    },
     "impermanence": {
       "inputs": {
         "home-manager": "home-manager_2",
@@ -485,6 +501,7 @@
         "homebrew-bundle": "homebrew-bundle",
         "homebrew-cask": "homebrew-cask",
         "homebrew-core": "homebrew-core",
+        "homebrew-sill": "homebrew-sill",
         "impermanence": "impermanence",
         "import-tree": "import-tree",
         "nix-darwin": "nix-darwin",

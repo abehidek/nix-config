@@ -388,6 +388,7 @@
           "homebrew/homebrew-core" = inputs.homebrew-core;
           "homebrew/homebrew-cask" = inputs.homebrew-cask;
           "homebrew/homebrew-bundle" = inputs.homebrew-bundle;
+          "saffsanity/homebrew-sill" = inputs.homebrew-sill;
         };
       };
 
@@ -395,7 +396,7 @@
         enable = true;
         onActivation = {
           cleanup = "none";
-          autoUpdate = true;
+          autoUpdate = false;
           upgrade = true;
         };
         brews = [
@@ -418,6 +419,7 @@
           "vorssaint"
           "visual-studio-code"
           "openlogi"
+          "saffsanity/sill/sill"
           # "PlayCover/playcover/playcover-community"
         ];
         masApps = {
